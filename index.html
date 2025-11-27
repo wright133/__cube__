@@ -1,70 +1,89 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="utf-8" />
-  <title>Rubik Cube</title>
-  <link href='http://fonts.googleapis.com/css?family=Alegreya+Sans+SC' rel='stylesheet' type='text/css'>
-  <link href="style.css" rel="stylesheet">
+  <title>Totem Generator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+  <!-- Font and styles -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700&display=swap" rel="stylesheet">
+  <!-- <link href="style.css" rel="stylesheet"> -->
+
+  <style>
+    body {
+      margin: 0;
+      font-family: "Montserrat", sans-serif;
+      background: #111;
+      color: #eee;
+      overflow: hidden;
+    }
+
+    #ui {
+      position: fixed;
+      top: 15px;
+      left: 15px;
+      z-index: 10;
+      background: rgba(0,0,0,0.6);
+      background: transparent;
+      padding: 10px 15px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    #ui button {
+      background: #ebebeb;
+      border: 1px solid #444;
+      color: #1a1a1a;
+      margin: 3px;
+      padding: 5px 10px;
+      cursor: pointer;
+      border-radius: 5px;
+      transition: background 0.2s;
+    }
+
+    #ui button:hover {
+      background: #444;
+    }
+
+    canvas {
+      display: block;
+    }
+  </style>
 </head>
 
 <body>
-
-  <a href="https://github.com/jwhitfieldseed/rubik-js"><img style="position: absolute; top: 0; right: 0; border: 0;" src="https://s3.amazonaws.com/github/ribbons/forkme_right_orange_ff7600.png" alt="Fork me on GitHub"></a>
-
-  <ul id="controls">
-    <li><a href="#shuffle" id="button-shuffle">Shuffle</a></li>
-    <li><a href="#solve" id="button-solve">Solve</a></li>
-    <li><a href="#undo" id="button-undo">Undo</a></li>
-    <li><a href="#reset" id="button-reset">Reset</a></li>
-    <li>
-      <label>Size</label>
-      <select id="select-size">
-        <option value="3">3x3</option>
-        <option value="4">4x4</option>
-        <option value="5">5x5</option>
-        <!-- we can go bigger but it gets unwieldy! -->
-      </select>
-    </li>
-  </ul>
+  <div id="ui">
+    <!-- <button id="btnShuffle">Shuffle</button> -->
+    <!-- <button id="btnSave">Save Image</button> -->
+  </div>
 
   <div id="scene"></div>
 
-  <p id="info">
-    Built with <a href="http://threejs.org">Three.js</a> by <a href="https://github.com/jwhitfieldseed ">Joe Whitfield-Seed </a> 2013.
-  </p>
-
-  <script src="lib/jquery-2.0.3.js"></script>
   <script src="lib/three.js"></script>
   <script src="lib/OrbitControls.js"></script>
-  <script src='lib/threex.domevent.js'></script>
-  <script src='lib/threex.domevent.object3d.js'></script>
-
-  <script src="rubik.js"></script>
+  <!-- <script src="https://threejs.org/examples/jsm/loaders/SVGLoader.js"></script> -->
+  <!-- <script src="totem-pole2.js" type="module"></script>  -->
+  <script src="totem-pole-3.js" type="module"></script> 
+  <!-- <script src="totem-pole-svg-new.js" type="module"></script>  -->
+  <!-- <script src="test.js" type="module"></script>  -->
+  <!-- your main script -->
+  <!-- <script src="totem-pole-svg.js" type="module"></script> your main script -->
+  
   <script>
+    // optional: hook up UI
+    // document.getElementById("btnShuffle").addEventListener("click", () => {
+    //   // example placeholder
+    //   console.log("Shuffle clicked (implement your own)");
+    // });
 
-    $(function() {
-      function init(dimensions) {
-        dimensions = +(dimensions) || 3;
-
-        var element = $("#scene").empty();
-        var rubik = new Rubik(element, dimensions);
-
-        $("#button-shuffle").on('click', function(e) { e.preventDefault(); rubik.shuffle() });
-        $("#button-solve").on('click', function(e) { e.preventDefault(); rubik.solve(); });
-        $("#button-undo").on('click', function(e) { e.preventDefault(); rubik.undo(); });
-        $("#button-reset").on('click', function(e) { e.preventDefault(); init(); });        
-        $("#select-size").on('change', function() { init($(this).val()) });        
-      };
-
-      init();
-
-      
-    });
-
+    // document.getElementById("btnSave").addEventListener("click", () => {
+    //   const link = document.createElement("a");
+    //   link.download = "totem.png";
+    //   link.href = document.querySelector("canvas").toDataURL("image/png");
+    //   link.click();
+    // });
   </script>
-
 </body>
-
 </html>

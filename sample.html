@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>PNG Pseudo-3D Extrusion</title>
+  <style>
+    body { margin: 0; overflow: hidden; background: #111; }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+    
+  <script src="lib/three.js"></script>
+  <script src="lib/OrbitControls.js"></script>
+
+<script>
+// === CONFIG ===
+const IMAGE_PATH = "assets/monochrome/left-wing.png";  // <--- replace with your PNG file
+const EXTRUDE_DEPTH = 0.25;     // depth of pseudo-3D effect
+const OPACITY = 1.0;
+
+// === SCENE SETUP ===
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 100);
+camera.position.set(0, 0, 2);
+
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+
+// === LIGHTING ===
+const ambient = new THREE.AmbientLight(0xffffff, 0.6);
+scene.add(ambient);
+const dirLight = new THREE.DirectionalLight(0xffffff, 1.0);
+dirLight.position.set(2, 2, 3);
+scene.add(dirLight);
+
+// === LOAD TEXTURE AND EXTRUDE ===
+const loader = new THREE.TextureLoader();
+loader.load(IMAGE_PATH, tex => {
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.format = THREE.RGBAFormat;
+  tex.premultiplyAlpha = true;
+
+  // Create planes for depth layering
+  const layers = 20;  // number of slices
+  for (let i = 0; i < layers; i++) {
+    const zOffset = (i / layers) * EXTRUDE_DEPTH;
+    const opacity = OPACITY * (1 - i / layers * 0.5); // fades slightly back
+
+    const mat = new THREE.MeshBasicMaterial({
+      map: tex,
+      transparent: true,
+      opacity: opacity,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    const geom = new THREE.PlaneGeometry(1, 1);
+    const plane = new THREE.Mesh(geom, mat);
+    plane.position.z = -zOffset;
+    scene.add(plane);
+  }
+});
+
+// === RENDER LOOP ===
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>

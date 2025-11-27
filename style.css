@@ -6,14 +6,19 @@ body {
 	margin: 0; 
 	overflow: hidden; 
 	background-color: #303030;
-	font-family: 'Alegreya Sans SC';
-	color: #eee;
+  	font-family: "Montserrat", sans-serif;
+	/* color: #eee; */
+	color: #000; 
+	display: flex; 
+	justify-content: center;
 }
 
 p#info {
 	position: absolute;
 	bottom: 0;
 	margin: 10px;
+	text-align: center;
+	font-size: 14px; 
 }
 
 a {
@@ -28,7 +33,7 @@ a {
 	margin: 5px;
 	padding: 0;
 	max-width: 70%;
-
+	font-size: 14px;
 }
 
 #controls > li {
@@ -38,7 +43,7 @@ a {
 }
 
 #controls > li:after {
-	content: '~';
+	content: '|';
 	color: #999;
 }
 
@@ -48,8 +53,10 @@ a {
 
 #controls > li a, #controls > li label {
 	margin-right: 10px;
-	font-size: 1.2em;
+	font-size: 0.9em; 
+	font-weight: bold;
 	color: #eee;
+	color: #000; 
 	line-height: 2em;
 }
 
@@ -64,4 +71,5 @@ a {
 
 #scene { 
 	height: 100%;
+  	aspect-ratio: 4 / 5; /* 👈 your chosen aspect ratio */
 }

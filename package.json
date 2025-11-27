@@ -1,0 +1,30 @@
+{
+  "name": "rubik",
+  "version": "1.0.0",
+  "description": "A WebGL Rubik's cube.",
+  "main": "gen-rubik_backup.js",
+  "directories": {
+    "lib": "lib"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1", 
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joews/rubik-js.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/joews/rubik-js/issues"
+  },
+  "homepage": "https://github.com/joews/rubik-js#readme",
+  "dependencies": {
+    "three": "^0.180.0",
+    "vite": "^7.1.12"
+  }
+}

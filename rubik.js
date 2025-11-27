@@ -71,7 +71,7 @@ function Rubik(element, dimensions, background) {
     return raycaster.intersectObjects(allCubes, true).length > 0;
   }
 
-  //Return the axis which has the greatest maginitude for the vector v
+  //Return the axis which has the greatest magnitude for the vector v
   function principalComponent(v) {
     var maxAxis = 'x',
         max = Math.abs(v.x);
@@ -187,22 +187,91 @@ function Rubik(element, dimensions, background) {
   });
 
   /*** Build 27 cubes ***/
-  //TODO: colour the insides of all of the faces black
-  // (probably colour all faces black to begin with, then "whitelist" exterior faces)
-  var colours = [0xC41E3A, 0x009E60, 0x0051BA, 0xFF5800, 0xFFD500, 0xFFFFFF],
-      faceMaterials = colours.map(function(c) {
-        return new THREE.MeshLambertMaterial({ color: c , ambient: c });
-      }),
-      cubeMaterials = new THREE.MeshFaceMaterial(faceMaterials);
-
+  // We will load textures first, then build materials, then create cubes.
+  /*
   var cubeSize = 3,
       spacing = 0.5;
+      */
+/*** Build 27 cubes ***/
+// Scale factor to control cube size on screen
+var scaleFactor = Math.min(width, height) / 400;  // tweak divisor for your taste
+var cubeSize = 3 * scaleFactor,
+    spacing = 0.5 * scaleFactor;
 
+    
   var increment = cubeSize + spacing,
       maxExtent = (cubeSize * dimensions + spacing * (dimensions - 1)) / 2, 
       allCubes = [];
 
-  function newCube(x, y, z) {
+  // -------- Texture loading (safe & efficient) --------
+  var textureLoader = new THREE.TextureLoader();
+  var texturePaths = [
+    'assets/png/1.png',
+    'assets/png/2.png',
+    'assets/png/3.png',
+    'assets/png/4.png',
+    'assets/png/5.png',
+    'assets/png/6.png'
+  ];
+
+  // Fallback colors if any texture fails
+  var fallbackColours = [0xC41E3A, 0x009E60, 0x0051BA, 0xFF5800, 0xFFD500, 0xFFFFFF];
+
+  var loaded = 0;
+  var textures = new Array(6); // keep order stable
+
+  function onAllTexturesReady() {
+    // Build materials AFTER textures are guaranteed defined (or given a color fallback)
+    var faceMaterials = textures.map(function(tex, i) {
+      if (tex) {
+        // for non-power-of-two safety
+        tex.minFilter = THREE.LinearFilter;
+        tex.generateMipmaps = false;
+        return new THREE.MeshLambertMaterial({ map: tex });
+      } else {
+        return new THREE.MeshLambertMaterial({ color: fallbackColours[i] });
+      }
+    });
+
+    // MeshFaceMaterial (old three.js) to assign per-face materials
+    var cubeMaterials = new THREE.MeshFaceMaterial(faceMaterials);
+
+    // Now we can safely build all cubelets
+    var positionOffset = (dimensions - 1) / 2;
+    for (var i = 0; i < dimensions; i++) {
+      for (var j = 0; j < dimensions; j++) {
+        for (var k = 0; k < dimensions; k++) {
+
+          var x = (i - positionOffset) * increment,
+              y = (j - positionOffset) * increment,
+              z = (k - positionOffset) * increment;
+
+          newCube(x, y, z, cubeMaterials);
+        }
+      }
+    }
+  }
+
+  // Load each texture; never leave a material with map: undefined
+  texturePaths.forEach(function(path, index) {
+    textureLoader.load(
+      path,
+      function(tex) { // onLoad
+        textures[index] = tex;
+        loaded++;
+        if (loaded === texturePaths.length) onAllTexturesReady();
+      },
+      undefined,      // onProgress (not needed)
+      function() {    // onError
+        console.warn('Failed to load texture:', path, '— using color fallback.');
+        textures[index] = null; // triggers color fallback
+        loaded++;
+        if (loaded === texturePaths.length) onAllTexturesReady();
+      }
+    );
+  });
+
+  function newCube(x, y, z, cubeMaterials) {
     var cubeGeometry = new THREE.CubeGeometry(cubeSize, cubeSize, cubeSize);
     var cube = new THREE.Mesh(cubeGeometry, cubeMaterials);
     cube.castShadow = true;
@@ -224,20 +293,6 @@ function Rubik(element, dimensions, background) {
 
     scene.add(cube);
     allCubes.push(cube);
-  }
-
-  var positionOffset = (dimensions - 1) / 2;
-  for(var i = 0; i < dimensions; i ++) {
-    for(var j = 0; j < dimensions; j ++) {
-      for(var k = 0; k < dimensions; k ++) {
-
-        var x = (i - positionOffset) * increment,
-            y = (j - positionOffset) * increment,
-            z = (k - positionOffset) * increment;
-
-        newCube(x, y, z);
-      }
-    }
   }
 
   /*** Manage transition states ***/
